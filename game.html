@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Race — You look delicious!</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="game-body">
+    <main class="page-shell">
+        <header class="game-topbar">
+            <div>
+                <h1 class="game-topbar-title" data-brand="title">You look delicious!</h1>
+                <div style="font-size:0.85rem; color:#6b4c35; font-weight:700;">
+                    <span data-brand="school">School</span> • <span data-brand="subject">Subject</span>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span id="round-indicator" class="turn-badge">Round 1</span>
+                <span id="turn-indicator" class="turn-badge">Turn: —</span>
+                <button type="button" id="mute-btn" class="btn btn-small" aria-label="Toggle Sound">🔊 Sound On</button>
+                <a href="index.html" class="btn btn-small">Menu</a>
+            </div>
+        </header>
+
+        <section class="question-panel" aria-live="polite">
+            <div class="question-meta">
+                <span id="question-category">Category</span>
+                <span id="rabbit-distance">Giant Rabbit: Space 0</span>
+            </div>
+            <p id="question-text" class="question-text">Loading question...</p>
+            <div id="answers-container" class="answers-grid"></div>
+            <div id="feedback-box" class="feedback-box hidden"></div>
+        </section>
+
+        <section class="track-container" aria-label="Desert Racetrack">
+            <div class="track-header-row">
+                <span>🏜️ START</span>
+                <span>FINISH LINE 🏁</span>
+            </div>
+            <div id="track-lanes" class="track-lanes"></div>
+        </section>
+
+        <section class="card" aria-labelledby="score-heading">
+            <h2 class="card-title" id="score-heading">Scoreboard</h2>
+            <div style="overflow-x:auto;">
+                <table class="scoreboard-table">
+                    <thead>
+                        <tr>
+                            <th>Explorer</th>
+                            <th>Position</th>
+                            <th>Correct</th>
+                            <th>Incorrect</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoreboard-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="gameover-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <div class="modal-card">
+            <div id="gameover-emoji" class="modal-winner-emoji">🏆</div>
+            <h2 id="gameover-title" style="font-size:2rem; margin-bottom:6px;">Game Over!</h2>
+            <p id="gameover-message" style="font-size:1.15rem; font-weight:700; color:#6b4c35; margin-top:0;"></p>
+            <div style="overflow-x:auto; margin-top:14px;">
+                <table class="scoreboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Explorer</th>
+                            <th>Correct</th>
+                            <th>Incorrect</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gameover-ranking"></tbody>
+                </table>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="play-again-btn" class="btn btn-primary btn-large">PLAY AGAIN</button>
+                <a href="index.html" class="btn btn-large">BACK TO MENU</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="questions.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

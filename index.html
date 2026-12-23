@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You look delicious! — Grammar Race</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="hero-header hero-with-image">
+            <img src="rabbit.jpeg" alt="A giant desert rabbit chasing explorers on camels" class="hero-banner-img">
+            <div class="hero-overlay">
+                <div class="hero-brand-bar">
+                    <span data-brand="school">School</span>
+                    <span>•</span>
+                    <span data-brand="subject">Subject</span>
+                </div>
+                <h1 class="hero-title" data-brand="title">You look delicious!</h1>
+            </div>
+        </header>
+
+        <div id="validation-error" class="error-banner hidden" role="alert"></div>
+
+        <!-- 1. Verb Tense Category Selection -->
+        <section class="card" aria-labelledby="cat-heading">
+            <h2 class="card-title" id="cat-heading">1. Choose Grammar Categories</h2>
+            <div id="category-container" class="category-grid"></div>
+        </section>
+
+        <!-- 2. Game Mode Selection -->
+        <section class="card" aria-labelledby="mode-heading">
+            <h2 class="card-title" id="mode-heading">2. Game Mode</h2>
+            <div class="mode-row">
+                <button type="button" id="mode-ai-btn" class="mode-btn">🤖 Player vs Computer</button>
+                <button type="button" id="mode-multi-btn" class="mode-btn">👥 Multiplayer / Teams</button>
+            </div>
+
+            <div id="player-count-section" class="player-count-bar">
+                <strong>Number of Players / Teams:</strong>
+                <div id="count-pills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+        </section>
+
+        <!-- 3. Player Configuration Cards -->
+        <section class="card" aria-labelledby="players-heading">
+            <h2 class="card-title" id="players-heading">3. Desert Explorers</h2>
+            <div id="players-container" class="players-grid"></div>
+        </section>
+
+        <!-- Start Button -->
+        <div style="text-align:center; margin: 22px 0;">
+            <button type="button" id="start-race-btn" class="btn btn-primary btn-large">
+                START RACE! 🐪💨
+            </button>
+        </div>
+
+        <footer class="site-footer">
+            <span data-brand="school">School</span>
+            <span>|</span>
+            <span data-brand="subject">Subject</span>
+            <span>|</span>
+            <a href="admin.html" aria-label="Teacher Admin Panel">⚙️ Admin Panel</a>
+        </footer>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="questions.js"></script>
+    <script>
+        (function () {
+            // 8 desert adventurer avatars (4 male, 4 female) — icon only, no character names
+            const AVATARS = [
+                { id: "m1", emoji: "🤠" },
+                { id: "m2", emoji: "🧔" },
+                { id: "m3", emoji: "🧑🏽‍🦱" },
+                { id: "m4", emoji: "👨🏻‍🦰" },
+                { id: "f1", emoji: "👩🏽‍🦱" },
+                { id: "f2", emoji: "👩🏼" },
+                { id: "f3", emoji: "👩🏾" },
+                { id: "f4", emoji: "👩🏻" }
+            ];
+
+            const cfg = getConfig();
+            applyBranding();
+
+            let gameMode = cfg.DEFAULT_GAME_MODE === "ai" ? "ai" : "multiplayer";
+            let playerCount = Math.max(cfg.MIN_PLAYERS, Math.min(cfg.MAX_PLAYERS, 2));
+            let selectedCategories = new Set(["ALL_MIXED"]);
+            const playersData = [];
+
+            for (let i = 0; i < cfg.MAX_PLAYERS; i++) {
+                playersData.push({
+                    name: `Team ${i + 1}`,
+                    avatar: AVATARS[i % AVATARS.length]
+                });
+            }
+
+            const catContainer = document.getElementById("category-container");
+            const modeAiBtn = document.getElementById("mode-ai-btn");
+            const modeMultiBtn = document.getElementById("mode-multi-btn");
+            const countSection = document.getElementById("player-count-section");
+            const countPills = document.getElementById("count-pills");
+            const playersContainer = document.getElementById("players-container");
+            const errorBanner = document.getElementById("validation-error");
+            const startBtn = document.getElementById("start-race-btn");
+
+            function showError(msg) {
+                errorBanner.textContent = msg;
+                errorBanner.classList.remove("hidden");
+            }
+
+            function clearError() {
+                errorBanner.classList.add("hidden");
+            }
+
+            function renderCategories() {
+                catContainer.innerHTML = "";
+                const allKeys = Object.keys(QUESTION_BANK);
+
+                const createChip = (key, label) => {
+                    const isSelected = selectedCategories.has(key);
+                    const chip = document.createElement("label");
+                    chip.className = "category-chip" + (isSelected ? " selected" : "");
+
+                    const input = document.createElement("input");
+                    input.type = "checkbox";
+                    input.checked = isSelected;
+                    input.addEventListener("change", () => {
+                        if (key === "ALL_MIXED") {
+                            if (input.checked) {
+                                selectedCategories.clear();
+                                selectedCategories.add("ALL_MIXED");
+                            } else {
+                                selectedCategories.delete("ALL_MIXED");
+                            }
+                        } else {
+                            selectedCategories.delete("ALL_MIXED");
+                            if (input.checked) {
+                                selectedCategories.add(key);
+                            } else {
+                                selectedCategories.delete(key);
+                            }
+                        }
+                        clearError();
+                        renderCategories();
+                    });
+
+                    const span = document.createElement("span");
+                    span.textContent = label;
+                    chip.appendChild(input);
+                    chip.appendChild(span);
+                    return chip;
+                };
+
+                catContainer.appendChild(createChip("ALL_MIXED", "🌟 All Mixed"));
+                allKeys.forEach((key) => {
+                    catContainer.appendChild(createChip(key, key));
+                });
+            }
+
+            function renderModeUI() {
+                modeAiBtn.classList.toggle("active", gameMode === "ai");
+                modeMultiBtn.classList.toggle("active", gameMode === "multiplayer");
+                countSection.classList.toggle("hidden", gameMode === "ai");
+
+                countPills.innerHTML = "";
+                for (let n = cfg.MIN_PLAYERS; n <= cfg.MAX_PLAYERS; n++) {
+                    const pill = document.createElement("button");
+                    pill.type = "button";
+                    pill.className = "count-pill" + (playerCount === n ? " active" : "");
+                    pill.textContent = `${n}`;
+                    pill.addEventListener("click", () => {
+                        playerCount = n;
+                        renderModeUI();
+                        renderPlayerCards();
+                    });
+                    countPills.appendChild(pill);
+                }
+            }
+
+            function renderPlayerCards() {
+                playersContainer.innerHTML = "";
+                const activeCount = gameMode === "ai" ? 1 : playerCount;
+
+                for (let i = 0; i < activeCount; i++) {
+                    const p = playersData[i];
+                    const card = document.createElement("div");
+                    card.className = "player-setup-card";
+
+                    const heading = document.createElement("div");
+                    heading.style.fontWeight = "800";
+                    heading.style.marginBottom = "8px";
+                    heading.textContent = gameMode === "ai" ? "Your Explorer" : `Explorer ${i + 1}`;
+                    card.appendChild(heading);
+
+                    const label = document.createElement("label");
+                    label.htmlFor = `player-name-${i}`;
+                    label.textContent = "Name:";
+                    card.appendChild(label);
+
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.id = `player-name-${i}`;
+                    input.value = p.name;
+                    input.maxLength = 22;
+                    input.placeholder = `Enter name for Player ${i + 1}`;
+                    input.addEventListener("input", (e) => {
+                        p.name = e.target.value;
+                    });
+                    card.appendChild(input);
+
+                    const avGrid = document.createElement("div");
+                    avGrid.className = "avatar-grid";
+                    AVATARS.forEach((av) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "avatar-option" + (p.avatar.id === av.id ? " selected" : "");
+                        btn.setAttribute("aria-label", `Select avatar ${av.emoji}`);
+                        btn.textContent = av.emoji;
+                        btn.addEventListener("click", () => {
+                            p.avatar = av;
+                            renderPlayerCards();
+                        });
+                        avGrid.appendChild(btn);
+                    });
+                    card.appendChild(avGrid);
+                    playersContainer.appendChild(card);
+                }
+
+                if (gameMode === "ai") {
+                    const aiCard = document.createElement("div");
+                    aiCard.className = "player-setup-card";
+                    aiCard.style.background = "#f0f7fa";
+                    aiCard.innerHTML = `
+                        <div style="font-weight:800; margin-bottom:8px;">AI Opponent (Read-Only)</div>
+                        <div style="font-size:2.8rem; text-align:center; margin:14px 0;">🤖🐪</div>
+                        <p style="text-align:center; margin:0; font-weight:700;">Desert Bot</p>
+                        <p style="text-align:center; margin:4px 0 0; font-size:0.92rem; color:#6b4c35;">
+                            Accuracy: <strong>${Math.round(cfg.AI_ACCURACY * 100)}%</strong>
+                        </p>
+                    `;
+                    playersContainer.appendChild(aiCard);
+                }
+            }
+
+            modeAiBtn.addEventListener("click", () => {
+                gameMode = "ai";
+                renderModeUI();
+                renderPlayerCards();
+            });
+
+            modeMultiBtn.addEventListener("click", () => {
+                gameMode = "multiplayer";
+                renderModeUI();
+                renderPlayerCards();
+            });
+
+            startBtn.addEventListener("click", () => {
+                clearError();
+
+                if (selectedCategories.size === 0) {
+                    showError("Please select at least one grammar category.");
+                    return;
+                }
+
+                const activeCount = gameMode === "ai" ? 1 : playerCount;
+                const finalPlayers = [];
+
+                for (let i = 0; i < activeCount; i++) {
+                    const trimmed = (playersData[i].name || "").trim();
+                    if (!trimmed) {
+                        showError(`Please enter a name for Explorer ${i + 1}.`);
+                        return;
+                    }
+                    finalPlayers.push({
+                        id: `p${i + 1}`,
+                        name: trimmed,
+                        avatar: playersData[i].avatar.emoji,
+                        isAI: false
+                    });
+                }
+
+                if (gameMode === "ai") {
+                    finalPlayers.push({
+                        id: "ai",
+                        name: "Desert Bot",
+                        avatar: "🤖",
+                        isAI: true
+                    });
+                }
+
+                const categories = selectedCategories.has("ALL_MIXED")
+                    ? Object.keys(QUESTION_BANK)
+                    : Array.from(selectedCategories);
+
+                localStorage.setItem(MATCH_STORAGE_KEY, JSON.stringify({
+                    mode: gameMode,
+                    categories: categories,
+                    players: finalPlayers
+                }));
+                window.location.href = "game.html";
+            });
+
+            renderCategories();
+            renderModeUI();
+            renderPlayerCards();
+        })();
+    </script>
+</body>
+</html>
